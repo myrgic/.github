@@ -1,0 +1,11 @@
+--- a/util.py
++++ b/util.py
+@@ -1,5 +1,5 @@
+ def total(xs):
+-    t = 0
++    acc = 0
+     for x in xs:
+-        t += x
+-    return t
++        acc += x
++    return acc

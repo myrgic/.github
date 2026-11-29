@@ -1,0 +1,10 @@
+--- a/users.py
++++ b/users.py
+@@ -1,3 +1,6 @@
+ def find(conn, uid):
+-    cur = conn.execute("SELECT id FROM users WHERE id = ?", (uid,))
++    cur = conn.execute(
++        "SELECT id FROM users WHERE id = ?",
++        (uid,),
++    )
+     return cur.fetchone()

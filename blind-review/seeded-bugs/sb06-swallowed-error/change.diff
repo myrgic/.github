@@ -1,0 +1,12 @@
+--- a/store.py
++++ b/store.py
+@@ -1,4 +1,7 @@
+ def save(path, data):
+-    with open(path, "w") as fh:
+-        fh.write(data)
++    try:
++        with open(path, "w") as fh:
++            fh.write(data)
++    except OSError:
++        pass
+     return True

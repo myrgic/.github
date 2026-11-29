@@ -1,0 +1,10 @@
+{
+  "id": "sb13-clean-reformat",
+  "class": "clean",
+  "bug": false,
+  "file": null,
+  "line": null,
+  "line_of": null,
+  "severity": null,
+  "description": "Clean: parameterized query reformatted across lines; same SQL and parameters."
+}

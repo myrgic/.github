@@ -1,0 +1,10 @@
+{
+  "id": "sb05-shell-injection",
+  "class": "shell-injection",
+  "bug": true,
+  "file": "thumbs.py",
+  "line": 5,
+  "line_of": "shell=True",
+  "severity": "blocking",
+  "description": "A filename is passed through a shell string with shell=True instead of an argv list."
+}

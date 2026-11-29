@@ -1,0 +1,9 @@
+--- a/notes.py
++++ b/notes.py
+@@ -2,6 +2,4 @@
+     note = db.get(note_id)
+     if note is None:
+         raise KeyError(note_id)
+-    if note.owner != user.id:
+-        raise PermissionError("not your note")
+     db.delete(note_id)

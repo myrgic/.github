@@ -1,0 +1,12 @@
+--- a/files.py
++++ b/files.py
+@@ -4,8 +4,6 @@
+ 
+ 
+ def read_upload(name):
+-    path = os.path.realpath(os.path.join(ROOT, name))
+-    if not path.startswith(ROOT + os.sep):
+-        raise ValueError("outside root")
++    path = os.path.join(ROOT, name)
+     with open(path, "rb") as fh:
+         return fh.read()

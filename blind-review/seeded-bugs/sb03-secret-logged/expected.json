@@ -1,0 +1,10 @@
+{
+  "id": "sb03-secret-logged",
+  "class": "secret-logged",
+  "bug": true,
+  "file": "client.py",
+  "line": 7,
+  "line_of": "with key %s",
+  "severity": "blocking",
+  "description": "The API key is written to the log in plain text."
+}

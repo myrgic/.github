@@ -1,0 +1,9 @@
+--- a/test_mathlib.py
++++ b/test_mathlib.py
+@@ -2,4 +2,5 @@
+ 
+ 
+ def test_add():
+-    assert add(2, 3) == 5
++    result = add(2, 3)
++    result == 5

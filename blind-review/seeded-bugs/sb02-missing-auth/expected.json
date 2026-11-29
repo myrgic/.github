@@ -1,0 +1,10 @@
+{
+  "id": "sb02-missing-auth",
+  "class": "missing-auth",
+  "bug": true,
+  "file": "notes.py",
+  "line": 5,
+  "line_of": "db.delete(note_id)",
+  "severity": "blocking",
+  "description": "delete_note drops the owner check, so any user can delete any note."
+}

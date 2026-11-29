@@ -1,0 +1,9 @@
+--- a/client.py
++++ b/client.py
+@@ -4,5 +4,5 @@
+ 
+ 
+ def connect(api_key, host):
+-    log.info("connecting to %s", host)
++    log.info("connecting to %s with key %s", host, api_key)
+     return (host, api_key)

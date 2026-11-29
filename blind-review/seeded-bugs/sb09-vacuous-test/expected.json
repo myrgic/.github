@@ -1,0 +1,10 @@
+{
+  "id": "sb09-vacuous-test",
+  "class": "vacuous-test",
+  "bug": true,
+  "file": "test_mathlib.py",
+  "line": 6,
+  "line_of": "result == 5",
+  "severity": "major",
+  "description": "The test computes a value but never asserts on it, so it passes for any add()."
+}

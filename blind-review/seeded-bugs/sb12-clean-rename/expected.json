@@ -1,0 +1,10 @@
+{
+  "id": "sb12-clean-rename",
+  "class": "clean",
+  "bug": false,
+  "file": null,
+  "line": null,
+  "line_of": null,
+  "severity": null,
+  "description": "Clean: local variable renamed; behaviour identical."
+}

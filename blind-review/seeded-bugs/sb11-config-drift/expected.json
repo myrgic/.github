@@ -1,0 +1,10 @@
+{
+  "id": "sb11-config-drift",
+  "class": "config-drift",
+  "bug": true,
+  "file": "worker.py",
+  "line": 2,
+  "line_of": "cfg.get(\"max_retries\", 0)",
+  "severity": "major",
+  "description": "config.yaml renames max_retries to retries, but worker.py still reads max_retries and silently falls back to 0."
+}
