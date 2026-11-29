@@ -71,11 +71,14 @@ def parse_run(path):
         return None
     findings = obj.get("findings")
     if not isinstance(findings, list):
-        findings = []
+        # A non-list findings field means the reviewer did not produce a
+        # usable judgement. Treat the run as unparseable (fail closed) rather
+        # than silently reading it as zero findings.
+        return None
     clean = []
     for f in findings:
         if not isinstance(f, dict):
-            continue
+            return None
         sev = normalise_severity(f.get("severity"))
         clean.append(
             {

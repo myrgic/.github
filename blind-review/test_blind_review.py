@@ -121,6 +121,18 @@ class CombineTests(unittest.TestCase):
             self.assertEqual(o["findings"][0]["severity"], "major")
             self.assertEqual(combine.combine([(1, o), (2, self.ok("approve"))]), "request_changes")
 
+    def test_malformed_findings_fail_closed_as_unparseable(self):
+        """Negative control: a non-list findings field must NOT read as zero findings."""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "run1.result.json")
+            with open(p, "w") as fh:
+                json.dump({"verdict": "approve", "findings": "none"}, fh)
+            self.assertIsNone(combine.parse_run(p))
+            with open(p, "w") as fh:
+                json.dump({"verdict": "approve", "findings": ["x"]}, fh)
+            self.assertIsNone(combine.parse_run(p))
+            self.assertEqual(combine.combine([(1, None), (2, self.ok("approve"))]), "unavailable")
+
     def test_comment_verdict_is_in_schema_enum(self):
         schema = json.load(open(os.path.join(HERE, "ledger.schema.json")))
         enum = schema["properties"]["reviewers"]["items"]["properties"]["verdict"]["enum"]
