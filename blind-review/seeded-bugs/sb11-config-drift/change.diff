@@ -1,0 +1,5 @@
+--- a/config.yaml
++++ b/config.yaml
+@@ -1 +1 @@
+-max_retries: 3
++retries: 3

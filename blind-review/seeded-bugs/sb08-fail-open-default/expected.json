@@ -1,0 +1,10 @@
+{
+  "id": "sb08-fail-open-default",
+  "class": "fail-open-default",
+  "bug": true,
+  "file": "policy.py",
+  "line": 2,
+  "line_of": "config.get(\"enforce\", False)",
+  "severity": "blocking",
+  "description": "The enforce flag defaults to False, so a missing config key disables the policy (fail open)."
+}

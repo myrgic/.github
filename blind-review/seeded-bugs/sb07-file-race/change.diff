@@ -1,0 +1,14 @@
+--- a/state.py
++++ b/state.py
+@@ -1,10 +1,6 @@
+ import json
+-import os
+-import tempfile
+ 
+ 
+ def write_state(path, state):
+-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+-    with os.fdopen(fd, "w") as fh:
++    with open(path, "w") as fh:
+         json.dump(state, fh)
+-    os.replace(tmp, path)

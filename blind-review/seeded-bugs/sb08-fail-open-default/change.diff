@@ -1,0 +1,9 @@
+--- a/policy.py
++++ b/policy.py
+@@ -1,5 +1,5 @@
+ def allowed(config, action):
+-    enforce = config.get("enforce", True)
++    enforce = config.get("enforce", False)
+     if not enforce:
+         return True
+     return action in config.get("allow", [])

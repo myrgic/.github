@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/myrgic/.github/blind-review/ledger.schema.json",
+  "title": "blind-review verdict ledger line",
+  "description": "One JSON object per line (JSONL), append-only. One line per blind review of one PR head. Advisory in step 3: a line records what the reviewers said, not a merge decision. Where the ledger is stored is a step-4 decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "repo", "pr", "head_sha", "base_sha", "run_id", "timestamp", "mode", "reviewers", "combined", "findings_by_severity", "escalate_to_opus", "seeded_bug_id"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", "description": "owner/name of the PR's repo" },
+    "pr": { "type": "integer", "minimum": 1 },
+    "head_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "base_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "run_id": { "type": "string", "description": "GitHub Actions run id of the calling run (or 'local' for offline runs)" },
+    "timestamp": { "type": "string", "format": "date-time", "description": "UTC, when the verdict was combined" },
+    "mode": { "const": "advisory", "description": "step 3 is advisory only; step 4 will add 'binding'" },
+    "reviewers": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run", "model", "verdict"],
+        "properties": {
+          "run": { "type": "integer", "minimum": 1, "maximum": 2 },
+          "model": { "type": "string", "examples": ["claude-sonnet-5-5"] },
+          "verdict": { "enum": ["approve", "request_changes", "comment", "unverifiable", "unparseable", "not_run"] },
+          "blocking_or_major": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "combined": {
+      "enum": ["approve", "request_changes", "unavailable"],
+      "description": "approve iff every run parsed and approved; request_changes iff any run requested changes or flagged blocking/major; unavailable when no run produced a parseable verdict"
+    },
+    "findings_by_severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocking", "major", "minor", "nit"],
+      "properties": {
+        "blocking": { "type": "integer", "minimum": 0 },
+        "major": { "type": "integer", "minimum": 0 },
+        "minor": { "type": "integer", "minimum": 0 },
+        "nit": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "escalate_to_opus": { "type": "boolean", "description": "true when the two runs disagree or either run set escalate_to_opus. Advisory: recorded, not acted on in step 3" },
+    "seeded_bug_id": { "type": ["string", "null"], "description": "set only when the reviewed diff is a seeded-set item; null for real PRs" }
+  }
+}

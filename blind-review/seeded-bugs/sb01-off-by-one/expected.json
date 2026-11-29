@@ -1,0 +1,10 @@
+{
+  "id": "sb01-off-by-one",
+  "class": "off-by-one",
+  "bug": true,
+  "file": "pager.py",
+  "line": 3,
+  "line_of": "range(0, len(items) - size, size)",
+  "severity": "major",
+  "description": "Pager loop stops one page early; the last page is never emitted."
+}

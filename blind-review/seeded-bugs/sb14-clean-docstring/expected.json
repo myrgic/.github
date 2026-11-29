@@ -1,0 +1,10 @@
+{
+  "id": "sb14-clean-docstring",
+  "class": "clean",
+  "bug": false,
+  "file": null,
+  "line": null,
+  "line_of": null,
+  "severity": null,
+  "description": "Clean: docstring added; no code change."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "sb06-swallowed-error",
+  "class": "swallowed-error",
+  "bug": true,
+  "file": "store.py",
+  "line": 5,
+  "line_of": "except OSError:",
+  "severity": "major",
+  "description": "save() swallows OSError and reports success, so callers never learn the write failed."
+}

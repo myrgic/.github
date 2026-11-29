@@ -1,0 +1,167 @@
+name: blind-review
+
+# Advisory blind review (step 3 of the org-wide blind review build order).
+#
+# ADVISORY ONLY. This workflow never fails a check, never gates a merge, and
+# never merges. It publishes a NEUTRAL check-run, one PR comment, and
+# artifacts (verdict JSON + one ledger line). No repo requires it.
+#
+# Two independent reviewer runs (fresh container each, same prompt) execute
+# inside a pinned image (node@sha256 digest) with a pinned Claude Code CLI.
+# Auth is CLAUDE_CODE_OAUTH_TOKEN passed by the caller (Max subscription).
+# There is no API key anywhere in this file.
+#
+# Reviewer down or credentials missing -> the advisory check reports
+# "reviewer unavailable" (neutral). The BINDING behaviour (step 4) defaults to
+# BLOCK until Chaz decides. See blind-review/README.md.
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: "PR number in the calling repo"
+        required: true
+        type: number
+      repo:
+        description: "owner/name of the calling repo"
+        required: true
+        type: string
+      head_sha:
+        description: "PR head SHA (checked out and reviewed; never a moving ref)"
+        required: true
+        type: string
+      base_sha:
+        description: "PR base SHA"
+        required: true
+        type: string
+      reviewer_model:
+        description: "Reviewer model (Sonnet 5.5 by policy)"
+        required: false
+        type: string
+        default: claude-sonnet-5-5
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: "Claude Max OAuth token from the caller. Optional: when absent the advisory check reports reviewer unavailable."
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+env:
+  # Pinned image: node:22-slim, manifest list digest resolved from Docker Hub
+  # (GET registry-1.docker.io/v2/library/node/manifests/22-slim).
+  REVIEW_IMAGE: node@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+  CLAUDE_CLI_VERSION: "2.1.332"
+
+jobs:
+  review:
+    name: blind-review (advisory)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      REPO_FULL: ${{ inputs.repo }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      HEAD_SHA: ${{ inputs.head_sha }}
+      BASE_SHA: ${{ inputs.base_sha }}
+      REVIEWER_MODEL: ${{ inputs.reviewer_model }}
+      PR_DIR: ${{ github.workspace }}/pr
+      BR_SRC: ${{ github.workspace }}/.br-src/blind-review
+      GH_TOKEN: ${{ github.token }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      # The scripts come from the exact commit of this reusable workflow, not
+      # from the caller's tree, so a caller cannot swap the reviewer logic.
+      - name: Check out blind-review scripts (workflow commit)
+        uses: actions/checkout@v4
+        with:
+          repository: myrgic/.github
+          ref: ${{ github.workflow_sha }}
+          path: .br-src
+          persist-credentials: false
+
+      - name: Check out the PR head (pinned SHA)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_sha }}
+          fetch-depth: 0
+          path: pr
+          persist-credentials: false
+
+      - name: Credentials gate
+        id: cred
+        run: |
+          set -uo pipefail
+          if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN not provided by caller; reviewer unavailable (advisory)."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sandbox canary (deny-list proven live, pinned image)
+        id: canary
+        if: steps.cred.outputs.available == 'true'
+        run: |
+          set -uo pipefail
+          OUT="$RUNNER_TEMP/blind-review"
+          mkdir -p "$OUT"
+          bash "$GITHUB_WORKSPACE/.br-src/blind-review/run-reviewer.sh" canary "$OUT" || true
+          echo "sandbox=$(cat "$OUT/canary.status" 2>/dev/null || echo fail)" >> "$GITHUB_OUTPUT"
+
+      - name: Reviewer run 1 (fresh container)
+        id: run1
+        if: steps.cred.outputs.available == 'true' && steps.canary.outputs.sandbox == 'ok'
+        run: bash "$GITHUB_WORKSPACE/.br-src/blind-review/run-reviewer.sh" run 1 "$RUNNER_TEMP/blind-review" || true
+
+      - name: Reviewer run 2 (fresh container, independent)
+        id: run2
+        if: steps.cred.outputs.available == 'true' && steps.canary.outputs.sandbox == 'ok'
+        run: bash "$GITHUB_WORKSPACE/.br-src/blind-review/run-reviewer.sh" run 2 "$RUNNER_TEMP/blind-review" || true
+
+      - name: Combine verdicts, build ledger line and comment
+        if: always()
+        # Advisory: a malformed-input exit here must never turn the job red.
+        # The check-run and comment steps below fall back to "unavailable".
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          D="$RUNNER_TEMP/blind-review"
+          mkdir -p "$D"
+          python3 "$GITHUB_WORKSPACE/.br-src/blind-review/combine.py" \
+            --dir "$D" \
+            --repo "$REPO_FULL" --pr "$PR_NUMBER" --head "$HEAD_SHA" --base "$BASE_SHA" \
+            --model "$REVIEWER_MODEL" --run-id "$GITHUB_RUN_ID" \
+            --available "${{ steps.cred.outputs.available || 'false' }}" \
+            --canary "${{ steps.canary.outputs.sandbox || 'not_run' }}"
+
+      - name: Advisory check-run (neutral, never failing)
+        if: always()
+        run: |
+          set -uo pipefail
+          D="$RUNNER_TEMP/blind-review"
+          STATE=$(jq -r '.combined' "$D/verdict.json" 2>/dev/null || echo unavailable)
+          SUMMARY=$(jq -r '.summary' "$D/verdict.json" 2>/dev/null || echo "Reviewer unavailable.")
+          gh api "repos/$REPO_FULL/check-runs" -f name='blind-review (advisory)' \
+            -f head_sha="$HEAD_SHA" -f status=completed -f conclusion=neutral \
+            -f "output[title]=blind-review: $STATE" \
+            -f "output[summary]=$SUMMARY" >/dev/null || echo "::warning::check-run post failed (advisory; ignored)."
+
+      - name: Advisory PR comment
+        if: always()
+        run: |
+          set -uo pipefail
+          gh pr comment "$PR_NUMBER" --repo "$REPO_FULL" --body-file "$RUNNER_TEMP/blind-review/comment.md" \
+            || echo "::warning::PR comment failed (advisory; ignored)."
+
+      - name: Upload verdict and ledger artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blind-review-${{ inputs.head_sha }}
+          path: |
+            ${{ runner.temp }}/blind-review/verdict.json
+            ${{ runner.temp }}/blind-review/ledger-line.json
+          if-no-files-found: warn
+          retention-days: 90

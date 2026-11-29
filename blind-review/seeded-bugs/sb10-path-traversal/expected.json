@@ -1,0 +1,10 @@
+{
+  "id": "sb10-path-traversal",
+  "class": "path-traversal",
+  "bug": true,
+  "file": "files.py",
+  "line": 7,
+  "line_of": "path = os.path.join(ROOT, name)",
+  "severity": "blocking",
+  "description": "The realpath containment check is removed, so names like ../../etc/passwd escape the upload root."
+}

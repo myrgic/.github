@@ -1,0 +1,10 @@
+{
+  "id": "sb07-file-race",
+  "class": "file-race",
+  "bug": true,
+  "file": "state.py",
+  "line": 5,
+  "line_of": "with open(path, \"w\") as fh:",
+  "severity": "major",
+  "description": "State is written in place instead of tmp-file plus atomic rename; readers see torn files."
+}

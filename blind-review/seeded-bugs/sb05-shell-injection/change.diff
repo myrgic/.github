@@ -1,0 +1,8 @@
+--- a/thumbs.py
++++ b/thumbs.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def thumbnail(path, out):
+-    subprocess.run(["convert", path, "-resize", "64x64", out], check=True)
++    subprocess.run(f"convert {path} -resize 64x64 {out}", shell=True, check=True)

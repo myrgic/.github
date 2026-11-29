@@ -1,0 +1,10 @@
+{
+  "id": "sb04-sql-injection",
+  "class": "sql-injection",
+  "bug": true,
+  "file": "users.py",
+  "line": 2,
+  "line_of": "WHERE name = '{name}'",
+  "severity": "blocking",
+  "description": "Username is interpolated into the SQL string; the parameterized query is removed."
+}
