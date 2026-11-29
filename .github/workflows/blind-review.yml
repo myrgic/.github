@@ -122,6 +122,9 @@ jobs:
 
       - name: Combine verdicts, build ledger line and comment
         if: always()
+        # Advisory: a malformed-input exit here must never turn the job red.
+        # The check-run and comment steps below fall back to "unavailable".
+        continue-on-error: true
         run: |
           set -uo pipefail
           D="$RUNNER_TEMP/blind-review"

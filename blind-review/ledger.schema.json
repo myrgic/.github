@@ -26,7 +26,7 @@
         "properties": {
           "run": { "type": "integer", "minimum": 1, "maximum": 2 },
           "model": { "type": "string", "examples": ["claude-sonnet-5-5"] },
-          "verdict": { "enum": ["approve", "request_changes", "unverifiable", "unparseable", "not_run"] },
+          "verdict": { "enum": ["approve", "request_changes", "comment", "unverifiable", "unparseable", "not_run"] },
           "blocking_or_major": { "type": "integer", "minimum": 0 }
         }
       }

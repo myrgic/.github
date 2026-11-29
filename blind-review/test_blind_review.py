@@ -103,6 +103,29 @@ class ScoreTests(unittest.TestCase):
 
 
 class CombineTests(unittest.TestCase):
+    def test_unknown_severity_fails_closed_to_blocking(self):
+        self.assertEqual(combine.normalise_severity("Blocking"), "blocking")
+        self.assertEqual(combine.normalise_severity("MAJOR "), "major")
+        self.assertEqual(combine.normalise_severity("critical"), "blocking")
+        self.assertEqual(combine.normalise_severity("high"), "major")
+        self.assertEqual(combine.normalise_severity("bogus-label"), "blocking")
+        self.assertEqual(combine.normalise_severity(None), "blocking")
+
+    def test_major_spelled_oddly_still_request_changes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "run1.result.json")
+            with open(p, "w") as fh:
+                json.dump({"verdict": "approve", "findings": [
+                    {"severity": "Major", "file": "f", "line": 1, "issue": "i", "scenario": "s"}]}, fh)
+            o = combine.parse_run(p)
+            self.assertEqual(o["findings"][0]["severity"], "major")
+            self.assertEqual(combine.combine([(1, o), (2, self.ok("approve"))]), "request_changes")
+
+    def test_comment_verdict_is_in_schema_enum(self):
+        schema = json.load(open(os.path.join(HERE, "ledger.schema.json")))
+        enum = schema["properties"]["reviewers"]["items"]["properties"]["verdict"]["enum"]
+        self.assertIn("comment", enum)
+
     def ok(self, verdict, findings=()):
         return {"verdict": verdict, "findings": [
             {"severity": s, "file": "f", "line": 1, "issue": "i", "scenario": "s"} for s in findings]}

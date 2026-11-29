@@ -26,8 +26,30 @@ import re
 import sys
 
 SEVERITIES = ("blocking", "major", "minor", "nit")
+SEVERITY_SYNONYMS = {
+    "critical": "blocking",
+    "blocker": "blocking",
+    "high": "major",
+    "medium": "minor",
+    "low": "nit",
+    "suggestion": "nit",
+}
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def normalise_severity(value):
+    """Map a reviewer severity to the canonical set, failing CLOSED.
+
+    Case and whitespace are normalised, and common synonyms map to their
+    canonical level (critical -> blocking, high -> major). Anything
+    unrecognised maps to blocking, so an odd label can never read as a
+    minor finding and let a run combine to approve.
+    """
+    v = str(value or "").strip().lower()
+    if v in SEVERITIES:
+        return v
+    return SEVERITY_SYNONYMS.get(v, "blocking")
 
 
 def parse_run(path):
@@ -54,7 +76,7 @@ def parse_run(path):
     for f in findings:
         if not isinstance(f, dict):
             continue
-        sev = f.get("severity") if f.get("severity") in SEVERITIES else "minor"
+        sev = normalise_severity(f.get("severity"))
         clean.append(
             {
                 "severity": sev,
