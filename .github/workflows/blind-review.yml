@@ -74,7 +74,7 @@ jobs:
       # The scripts come from the exact commit of this reusable workflow, not
       # from the caller's tree, so a caller cannot swap the reviewer logic.
       - name: Check out blind-review scripts (workflow commit)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: myrgic/.github
           ref: ${{ github.workflow_sha }}
@@ -82,7 +82,7 @@ jobs:
           persist-credentials: false
 
       - name: Check out the PR head (pinned SHA)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.head_sha }}
           fetch-depth: 0
