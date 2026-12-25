@@ -18,6 +18,13 @@ in one place.
 | `pr-checks.yml` | PR-shape checks | — |
 | `fixture-hygiene.yml` | Blocks operator-identifying data in captured test fixtures | `sanitizer`, `fixture-glob`, `extra-patterns` |
 
+## `step-timing`, an action
+
+Not a workflow but a step to put first in a job of your own:
+[`actions/step-timing`](../../actions/step-timing/README.md). It compares each
+step with the same step in past runs, warns when one is much slower than usual,
+and gives time limits worked out from those runs in place of guessed ones.
+
 ## `fixture-hygiene.yml`
 
 Use in any repo whose `testdata/` contains recordings from a **live machine**

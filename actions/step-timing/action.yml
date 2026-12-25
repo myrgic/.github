@@ -1,0 +1,27 @@
+name: Step timing
+description: Compares each step of a job with the same step in past runs. Works out a time limit for each, and points out spikes.
+inputs:
+  token:
+    description: Needs the permission actions:read
+    default: ${{ github.token }}
+  runs:
+    description: How many past runs to compare with
+    default: "20"
+  branch:
+    description: Compare only with runs on this branch, for a job that does less elsewhere (only what a change touches, say). Left out, all runs count
+    default: ""
+  min-runs:
+    description: A step gets a limit, and can be called a spike, once this many past runs have passed it
+    default: "5"
+  max-minutes:
+    description: No limit is ever longer than this
+    default: "20"
+outputs:
+  limits:
+    description: JSON, step name to whole minutes, for timeout-minutes. A step without enough history is left out
+  seconds:
+    description: JSON, step name to seconds. Tighter than limits, for a test runner that can stop itself and say what was slow
+runs:
+  using: node24
+  main: main.js
+  post: post.js
