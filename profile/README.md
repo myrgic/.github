@@ -51,4 +51,5 @@ covers the rest. Questions about CogOS fit well in
 [its discussions](https://github.com/myrgic/cogos/discussions). To report a security
 problem, see [the security policy](https://github.com/myrgic/.github/blob/main/SECURITY.md).
 
-The code is open source, mostly under the MIT license. Each repository says which.
+Most of the code is open source under the MIT license. Each repository's `LICENSE` file
+says which one applies. A few, the game among them, don't have one yet.
