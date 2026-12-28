@@ -1,4 +1,4 @@
-# Contributing to Myrgic Labs
+# Contributing to Myrgic
 
 Thanks for your interest in contributing.
 
