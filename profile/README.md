@@ -4,7 +4,7 @@
 
 ## Myrgic Isles
 
-[![Evening on Hearth Isle: a friend has just walked up the dock to join two others by the fire](https://raw.githubusercontent.com/myrgic/.github/main/profile/media/isles.webp)](https://myrgic.com/isles/)
+[![An island of rock and pine trees at sunset, with a ship arriving at its landing](https://raw.githubusercontent.com/myrgic/.github/main/profile/media/isles.webp)](https://myrgic.com/isles/)
 
 A sea full of islands, and room for yours. Fish, sail, keep critters, raise an island of
 your own and have friends over by sending a link. It runs in the browser, on a computer,
