@@ -1,17 +1,14 @@
-# Myrgic Labs
+# Myrgic
 
-**Distilling distinction, from datacenter to desktop.**
-
-We make a game to spend an evening in with friends, and software that lets your own
-computer do what AI tools usually leave to somebody else's.
+<!-- The opening line goes here: one short line. Chaz is writing it. -->
 
 ## Myrgic Isles
 
 [![Evening on Hearth Isle: a friend has just walked up the dock to join two others by the fire](https://raw.githubusercontent.com/myrgic/.github/main/profile/media/isles.webp)](https://myrgic.com/isles/)
 
-Ten small islands in one sea, and room for yours. Fish, sail, keep critters, raise an
-island of your own and have friends over by sending a link. It runs in the browser, on a
-computer, tablet or phone. It's free, needs no account, and it's an alpha.
+A sea full of islands, and room for yours. Fish, sail, keep critters, raise an island of
+your own and have friends over by sending a link. It runs in the browser, on a computer,
+tablet or phone, without an account. It's an alpha.
 
 ### [Play](https://myrgic.com/isles/play/) · [What it is](https://myrgic.com/isles/)
 
@@ -38,7 +35,6 @@ down. Its state is plain files on your own disk.
 | | |
 |---|---|
 | **[eigen-form](https://github.com/myrgic/eigen-form)** | Drawings that are really equations, running live. [Open the lab](https://myrgic.com/eigen-form/hub/). |
-| **[bot-foundry](https://github.com/myrgic/bot-foundry)** | Design combat robots in a real CAD workshop. The physics to fight them is on its way. |
 | **[monengine](https://github.com/myrgic/monengine)** | A web player for game packs you build from your own copy. [Open it](https://myrgic.com/monengine/). |
 | [research](https://github.com/myrgic/research) | The ideas behind CogOS, argued and measured in the open. |
 | [sites](https://github.com/myrgic/sites) | myrgic.com, deployed by CogOS itself. |
